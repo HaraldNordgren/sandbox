@@ -27,6 +27,11 @@ extensions=(
     zip
 )
 
+# Array of file extensions to delete
+remove_extensions=(
+    dmg
+)
+
 # Function to move files with a specific extension to a target directory
 move () (
 	shopt -s nocaseglob
@@ -37,6 +42,17 @@ move () (
         fi
 	fi
 	shopt -u nocaseglob
+)
+
+# Function to delete files with a specific extension
+remove () (
+	shopt -s nocaseglob
+	if compgen -G "*.$1" > /dev/null; then
+		echo "    Found $1 files, will remove them"
+		if ! rm -- *."$1"; then
+			echo "    Error removing $1 files"
+		fi
+	fi
 )
 
 # Function to organize files in a specified directory
@@ -53,6 +69,11 @@ organize () (
 	done
 
 	rmdir "$folder" 2>/dev/null
+
+	# Loop through each extension and delete files
+	for ext in "${remove_extensions[@]}"; do
+		remove "$ext"
+	done
 
 	echo "    Done"
 	echo
